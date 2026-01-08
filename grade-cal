@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Grade Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 20px;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+
+        .course-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .btn {
+            background: #5a67d8;
+            padding: 8px 12px;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #4349c6;
+        }
+
+        input, select {
+            width: 95%;
+            padding: 7px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            margin-top: 5px;
+            margin-bottom: 10px;
+        }
+
+        .category-block {
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .result {
+            font-weight: bold;
+            margin-top: 10px;
+            color: #1a202c;
+        }
+    </style>
+</head>
+<body>
+
+<h2>📘 Grade Tracker (Inspired by GradePal)</h2>
+
+<div class="card">
+    <h3>Add a Course</h3>
+    <input type="text" id="courseName" placeholder="Course Name">
+    <button class="btn" onclick="addCourse()">Add Course</button>
+</div>
+
+<div id="courseContainer"></div>
+
+<script>
+let courseCounter = 0;
+
+function addCourse() {
+    const name = document.getElementById("courseName").value.trim();
+    if (name === "") return;
+
+    courseCounter++;
+    let container = document.getElementById("courseContainer");
+
+    let html = `
+    <div class="card" id="course-${courseCounter}">
+        <div class="course-header">${name}</div>
+
+        <div id="categories-${courseCounter}"></div>
+
+        <button class="btn" onclick="addCategory(${courseCounter})">Add Category</button>
+        <button class="btn" onclick="calculate(${courseCounter})">Calculate Grade</button>
+
+        <div class="result" id="result-${courseCounter}"></div>
+    </div>
+    `;
+
+    container.insertAdjacentHTML("beforeend", html);
+    document.getElementById("courseName").value = "";
+}
+
+function addCategory(courseId) {
+    const categories = document.getElementById(`categories-${courseId}`);
+
+    let block = `
+    <div class="category-block">
+        <input type="text" placeholder="Category Name (Quiz, Exam, etc.)" class="cat-name">
+        <input type="number" placeholder="Score" class="cat-score">
+        <input type="number" placeholder="Total Items" class="cat-total">
+        <input type="number" placeholder="Weight %" class="cat-weight">
+    </div>
+    `;
+
+    categories.insertAdjacentHTML("beforeend", block);
+}
+
+function calculate(courseId) {
+    let categories = document.querySelectorAll(`#course-${courseId} .category-block`);
+
+    let finalGrade = 0;
+    let totalWeight = 0;
+
+    categories.forEach(cat => {
+        let score = parseFloat(cat.querySelector(".cat-score").value) || 0;
+        let total = parseFloat(cat.querySelector(".cat-total").value) || 1;
+        let weight = parseFloat(cat.querySelector(".cat-weight").value) || 0;
+
+        totalWeight += weight;
+
+        let percentage = (score / total) * (weight);
+        finalGrade += percentage;
+    });
+
+    let resultBox = document.getElementById(`result-${courseId}`);
+
+    if (totalWeight > 100) {
+        resultBox.innerHTML = "❌ Weight exceeds 100%. Fix your inputs.";
+        return;
+    }
+
+    resultBox.innerHTML = `Final Grade: <b>${finalGrade.toFixed(2)}</b>`;
+}
+</script>
+
+</body>
+</html>
